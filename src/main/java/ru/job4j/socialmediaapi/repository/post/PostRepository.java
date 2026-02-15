@@ -59,5 +59,5 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         select post from Post as post where post.user.id = :userId
         """
     )
-    Post findPostByUserOrderByCreatedDesc(@Param("userId") Long userId);
+    List<Post> findByUserId(@Param("userId") Long userId);
 }

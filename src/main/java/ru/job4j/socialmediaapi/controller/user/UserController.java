@@ -10,10 +10,10 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.job4j.socialmediaapi.model.User;
 import ru.job4j.socialmediaapi.service.user.UserService;
 
@@ -27,6 +27,21 @@ import ru.job4j.socialmediaapi.service.user.UserService;
 public class UserController {
 
     private final UserService userService;
+
+    @Operation(
+            summary = "Создание пользователя",
+            description = """
+                    Создание объекта пользователя
+                    При успешном выполнении метода в теле ответа возвращается код 201 и объект типа User.""")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", content = {@Content(schema = @Schema(implementation = User.class),
+                    mediaType = "application/json")}),
+            @ApiResponse(responseCode = "400", content = {@Content(schema = @Schema())})})
+    @PostMapping
+    public ResponseEntity<User> createUser(@RequestBody User user) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(userService.save(user));
+    }
 
     @Operation(
             summary = "Получение пользователя по идентификатору",
@@ -45,26 +60,6 @@ public class UserController {
         return userService.findById(userId)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    @Operation(
-            summary = "Создание пользователя",
-            description = """
-                    Создание объекта пользователя
-                    При успешном выполнении метода в теле ответа возвращается код 201 и объект типа User.""")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", content = {@Content(schema = @Schema(implementation = User.class),
-                    mediaType = "application/json")}),
-            @ApiResponse(responseCode = "400", content = {@Content(schema = @Schema())})})
-    @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody User user) {
-        userService.save(user);
-        var uri = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(user.getId())
-                .toUri();
-        return ResponseEntity.created(uri).body(user);
     }
 
     @Operation(

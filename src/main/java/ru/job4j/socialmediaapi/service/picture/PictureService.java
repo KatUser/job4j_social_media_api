@@ -10,5 +10,5 @@ public interface PictureService {
     @Transactional
     void savePicture(Picture picture);
 
-    List<Picture> getAllPictures();
+    List<Picture> getAllPicturesByPostId(Long postId);
 }

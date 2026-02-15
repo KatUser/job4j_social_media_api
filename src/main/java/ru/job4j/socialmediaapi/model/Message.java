@@ -11,8 +11,8 @@ import java.time.temporal.ChronoUnit;
 @Getter
 @Setter
 @Entity
+@Table(name = "message")
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@AllArgsConstructor
 @NoArgsConstructor
 public class Message {
     @Id
@@ -42,4 +42,11 @@ public class Message {
     @Schema(description = "Пользователь, автор сообщения.",
             implementation = String.class)
     private String text;
+
+    public Message(LocalDateTime created, User userFrom, User userTo, String text) {
+        this.created = created;
+        this.userFrom = userFrom;
+        this.userTo = userTo;
+        this.text = text;
+    }
 }

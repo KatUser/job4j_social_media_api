@@ -56,7 +56,7 @@ public class CommonExceptionHandler {
     }
 
     @ExceptionHandler(value = {DataIntegrityViolationException.class})
-    public void catchDataIntergrityViolationException(Exception e, HttpServletRequest request, HttpServletResponse response)
+    public void catchDataIntegrityViolationException(Exception e, HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         Map<String, String> details = new HashMap<>();
         details.put("message", e.getMessage());

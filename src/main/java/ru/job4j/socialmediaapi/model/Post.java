@@ -18,7 +18,6 @@ import java.util.List;
 @Entity
 @Table(name = "post")
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@AllArgsConstructor
 @NoArgsConstructor
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Post {
@@ -29,29 +28,36 @@ public class Post {
     private Long id;
 
     @ManyToOne
+    @JoinColumn(name = "user_id")
     @NotNull
-    @Schema(description = "Объект пользователь",
-            implementation = User.class)
+    @Schema(description = "Объект пользователь", implementation = User.class)
     private User user;
 
     @NotNull
     @Schema(description = "Дата создания поста", example = "2023-10-15T15:15:15")
-    private LocalDateTime created = LocalDateTime.now()
-            .truncatedTo(ChronoUnit.SECONDS);
+    private LocalDateTime created = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
 
     @NotNull
     @Schema(description = "Заголовок поста", example = "Заголовок")
-    @Pattern(regexp = "^\\S[\\w|\\W\\s]*$",
-            message = """
-                    заголовок должен состоять хотя бы из одного символа
-                    и не начинаться с пробела""")
+    @Pattern(regexp = "^\\S[\\w|\\W\\s]*$", message = "Заголовок должен состоять хотя бы из одного символа")
     private String title;
 
     @Nullable
-    @Schema(description = "Дата регистрации", example = "Текст")
+    @Schema(description = "Текст поста", example = "Текст")
     @Pattern(regexp = "^\\S[\\w|\\W\\s]*$")
     private String text;
 
     @OneToMany(fetch = FetchType.EAGER)
     private List<Picture> picture;
+
+    public Post(User user, List<Picture> picture,
+                @Nullable String text,
+                String title,
+                LocalDateTime created) {
+        this.user = user;
+        this.picture = picture;
+        this.text = text;
+        this.title = title;
+        this.created = created;
+    }
 }

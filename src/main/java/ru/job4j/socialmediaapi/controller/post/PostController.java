@@ -11,12 +11,11 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.job4j.socialmediaapi.model.Post;
-import ru.job4j.socialmediaapi.service.picture.PictureService;
 import ru.job4j.socialmediaapi.service.post.PostService;
 
 @Tag(name = "PostController", description = "Метод(ы) для взаимодействия с PostController API")
@@ -29,7 +28,21 @@ public class PostController {
 
     private final PostService postService;
 
-    private final PictureService pictureService;
+    @Operation(
+            summary = "Создание поста",
+            description = """
+                    Создание объекта поста.
+                    При успешном выполнении метода возвращается код 201 и объект типа Post в теле ответа.""")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", content = {@Content(schema = @Schema(implementation = Post.class),
+                    mediaType = "application/json")}),
+            @ApiResponse(responseCode = "400", content = {@Content(schema = @Schema())})})
+    @PostMapping
+    public ResponseEntity<Post> createPost(@Valid @RequestBody Post post) {
+        log.info("Saving post: {}", post.getId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(postService.savePost(post));
+    }
 
     @Operation(
             summary = "Получение поста по идентификатору",
@@ -45,31 +58,10 @@ public class PostController {
                                         @NotNull
                                         @Min(value = 1, message = "Номер ресурса должен быть 1 и более.")
                                         Long postId) {
+        log.info("Getting post: {}", postId);
         return postService.getPostById(postId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
-    }
-
-    @Operation(
-            summary = "Создание поста",
-            description = """
-                    Создание объекта поста.
-                    При успешном выполнении метода возвращается код 201 и объект типа Post в теле ответа.""")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", content = {@Content(schema = @Schema(implementation = Post.class),
-                    mediaType = "application/json")}),
-            @ApiResponse(responseCode = "400", content = {@Content(schema = @Schema())})})
-    @PostMapping
-    public ResponseEntity<Post> createPost(@Valid @RequestBody Post post) {
-        post.getPicture().forEach(pictureService::savePicture);
-        post.getPicture().forEach(p -> p.setPost(post));
-        postService.savePost(post);
-
-        var uri = ServletUriComponentsBuilder.fromCurrentRequestUri()
-                .path("/{id}")
-                .buildAndExpand(post.getId())
-                .toUri();
-        return ResponseEntity.created(uri).body(post);
     }
 
     @Operation(
@@ -82,28 +74,9 @@ public class PostController {
                     mediaType = "application/json")}),
             @ApiResponse(responseCode = "400", content = {@Content(schema = @Schema())})})
     @PutMapping
-    public ResponseEntity<Void> updatePost(@Valid @RequestBody Post post) {
-        if (postService.updatePost(post)) {
-            return ResponseEntity.ok().build();
-        }
-        return ResponseEntity.notFound().build();
-    }
-
-    @Operation(
-            summary = "Изменение поста по идентификатору",
-            description = """
-                    Изменение поста по его идентификатору.
-                    При успешном выполнении метода возвращается код 200 с пустым телом ответа.""")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", content = {@Content(schema = @Schema(),
-                    mediaType = "application/json")}),
-            @ApiResponse(responseCode = "400", content = {@Content(schema = @Schema())})})
-    @PatchMapping
-    public ResponseEntity<Void> patchPost(@Valid @RequestBody Post post) {
-        if (postService.updatePost(post)) {
-            return ResponseEntity.ok().build();
-        }
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<Post> updatePost(@Valid @RequestBody Post post) {
+        var updatedPost = postService.updatePost(post);
+        return ResponseEntity.status(HttpStatus.OK).body(updatedPost);
     }
 
     @Operation(

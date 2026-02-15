@@ -8,7 +8,7 @@
 		http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd
 		http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd
 		http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-4.9.xsd">
-
+    
     <include file="scripts/001_ddl_create_app_user_table.sql" relativeToChangelogFile="true"/>
     <include file="scripts/002_ddl_create_post_table.sql" relativeToChangelogFile="true"/>
     <include file="scripts/003_ddl_create_picture_table.sql" relativeToChangelogFile="true"/>
@@ -21,5 +21,7 @@
     <include file="scripts/010_ddl_create_role_table.sql" relativeToChangelogFile="true"/>
     <include file="scripts/011_ddl_create_app_user_role_table.sql" relativeToChangelogFile="true"/>
     <include file="scripts/012_dml_insert_into_role_table.sql" relativeToChangelogFile="true"/>
+    <include file="scripts/013_ddl_create_friend_request_table.sql" relativeToChangelogFile="true"/>
+
 
 </databaseChangeLog>

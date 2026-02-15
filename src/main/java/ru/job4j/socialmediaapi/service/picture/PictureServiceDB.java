@@ -21,7 +21,7 @@ public class PictureServiceDB implements PictureService {
     }
 
     @Override
-    public List<Picture> getAllPictures() {
-        return pictureRepository.findAll();
+    public List<Picture> getAllPicturesByPostId(Long id) {
+        return pictureRepository.findAllByPostId(id);
     }
 }

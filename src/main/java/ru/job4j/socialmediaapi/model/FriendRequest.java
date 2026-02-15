@@ -12,8 +12,8 @@ import java.time.temporal.ChronoUnit;
 @Getter
 @Setter
 @Entity
+@Table (name = "friend_request")
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@AllArgsConstructor
 @NoArgsConstructor
 public class FriendRequest {
     @Id
@@ -44,4 +44,10 @@ public class FriendRequest {
             example = "true")
     private boolean accepted = false;
 
+    public FriendRequest(LocalDateTime created, User userFrom, User userTo, boolean accepted) {
+        this.created = created;
+        this.userFrom = userFrom;
+        this.userTo = userTo;
+        this.accepted = accepted;
+    }
 }

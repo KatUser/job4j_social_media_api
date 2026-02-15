@@ -41,7 +41,7 @@ public class AuthController {
                 .body(new MessageResponseDTO(registerDTO.getMessage()));
     }
 
-    @PostMapping("/signin")
+    @PostMapping("/signing")
     public ResponseEntity<JwtResponseDTO> authenticateUser(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         Authentication authentication = authenticationManager
                 .authenticate(new UsernamePasswordAuthenticationToken(loginRequestDTO.getName(), loginRequestDTO.getPassword()));

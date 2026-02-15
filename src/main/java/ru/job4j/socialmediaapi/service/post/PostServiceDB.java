@@ -34,14 +34,22 @@ public class PostServiceDB implements PostService {
 
     @Override
     @Transactional
-    public boolean updatePost(Post post) {
-        post.getPicture().forEach(pictureService::savePicture);
-        return postRepository.updatePost(post) > 0L;
+    public Post updatePost(Post post) {
+        var postUpdated = new Post();
+        postUpdated.setTitle(post.getTitle());
+        postUpdated.setCreated(post.getCreated());
+        postUpdated.setPicture(post.getPicture());
+
+        return postRepository.save(postUpdated);
     }
 
     @Override
     @Transactional
     public Post savePost(Post post) {
+        if (!post.getPicture().isEmpty()) {
+            post.getPicture().forEach(pictureService::savePicture);
+            post.getPicture().forEach(p -> p.setPost(post));
+        }
         return postRepository.save(post);
     }
 
@@ -51,8 +59,8 @@ public class PostServiceDB implements PostService {
     }
 
     @Override
-    public List<Post> getAllPosts() {
-        return postRepository.findAll();
+    public List<Post> getAllPostsByUserId(Long id) {
+        return postRepository.findByUserId(id);
     }
 
 }

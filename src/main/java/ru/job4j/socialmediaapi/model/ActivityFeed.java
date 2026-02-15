@@ -15,7 +15,6 @@ import java.util.List;
 @Entity
 @Table(name = "activity_feed")
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@AllArgsConstructor
 @NoArgsConstructor
 public class ActivityFeed {
     @Id
@@ -31,13 +30,17 @@ public class ActivityFeed {
 
     @NotNull
     @ManyToOne(cascade = CascadeType.MERGE)
-    @Schema(description = "Пользователь, автор новости.",
-            implementation = User.class)
+    @Schema(description = "Пользователь, автор новости.", implementation = User.class)
     private User user;
 
     @Nullable
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
-    @Schema(description = "Список постов в новости.",
-            implementation = Post.class)
+    @Schema(description = "Список постов в новости.", implementation = Post.class)
     private List<Post> post;
+
+    public ActivityFeed(@Nullable List<Post> post, User user, LocalDateTime created) {
+        this.post = post;
+        this.user = user;
+        this.created = created;
+    }
 }

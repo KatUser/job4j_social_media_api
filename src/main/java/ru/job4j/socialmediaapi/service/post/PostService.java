@@ -12,7 +12,7 @@ public interface PostService {
     void createPost(Post post);
 
     @Transactional
-    boolean updatePost(Post post);
+    Post updatePost(Post post);
 
     @Transactional
     boolean deletePostById(Long postId);
@@ -22,6 +22,6 @@ public interface PostService {
 
     Optional<Post> getPostById(Long postId);
 
-    List<Post> getAllPosts();
+    List<Post> getAllPostsByUserId(Long userId);
 
 }

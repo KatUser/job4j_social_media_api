@@ -3,12 +3,10 @@ package ru.job4j.socialmediaapi.service.user;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.job4j.socialmediaapi.dto.UserDto;
 import ru.job4j.socialmediaapi.mappers.UserMapper;
 import ru.job4j.socialmediaapi.model.User;
 import ru.job4j.socialmediaapi.repository.user.UserRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,11 +46,4 @@ public class UserServiceDB implements UserService {
         return userRepository.findAll();
     }
 
-    @Override
-    public List<UserDto> getUsersDtos(List<Long> userIds) {
-        List<UserDto> userDtos = new ArrayList<>();
-        List<User> users = userRepository.findAllById(userIds);
-        users.forEach(u -> userDtos.add(userMapper.getUserDto(u)));
-        return userDtos;
-    }
 }
